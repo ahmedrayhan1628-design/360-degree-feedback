@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government News 360 Feedback System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">AI-Driven News Monitoring</p>
+                <h1>Government 360-Degree Feedback Dashboard</h1>
+                <p class="hero-copy">
+                    Track public sentiment around government-related news, spot negative coverage quickly,
+                    and organize articles by department.
+                </p>
+            </div>
+            <div class="hero-actions">
+                <button id="refreshButton" class="primary-button">Refresh Latest News</button>
+                <button id="analyzeButton" class="secondary-button">Run Analysis</button>
+            </div>
+        </header>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <span>Total Articles</span>
+                <strong>{{ counts.total }}</strong>
+            </article>
+            <article class="stat-card positive-card">
+                <span>Positive</span>
+                <strong>{{ counts.positive }}</strong>
+            </article>
+            <article class="stat-card negative-card">
+                <span>Negative</span>
+                <strong>{{ counts.negative }}</strong>
+            </article>
+            <article class="stat-card neutral-card">
+                <span>Neutral</span>
+                <strong>{{ counts.neutral }}</strong>
+            </article>
+        </section>
+
+        <section class="filter-bar">
+            <form action="{{ url_for('dashboard') }}" method="GET" class="filter-form">
+                <select name="sentiment">
+                    <option value="">All Sentiments</option>
+                    <option value="Positive" {% if selected_sentiment == 'Positive' %}selected{% endif %}>Positive</option>
+                    <option value="Negative" {% if selected_sentiment == 'Negative' %}selected{% endif %}>Negative</option>
+                    <option value="Neutral" {% if selected_sentiment == 'Neutral' %}selected{% endif %}>Neutral</option>
+                </select>
+
+                <select name="department">
+                    <option value="">All Departments</option>
+                    {% for department in departments %}
+                        <option value="{{ department }}" {% if selected_department == department %}selected{% endif %}>
+                            {{ department }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="secondary-button">Apply Filters</button>
+                <a href="{{ url_for('dashboard') }}" class="text-link">Clear</a>
+            </form>
+        </section>
+
+        <section class="news-section">
+            {% if articles %}
+                <div class="news-grid">
+                    {% for article in articles %}
+                        <article class="news-card">
+                            <div class="card-top">
+                                <span class="badge department-badge">{{ article.department }}</span>
+                                <span class="badge
+                                    {% if article.sentiment == 'Positive' %}positive-badge{% endif %}
+                                    {% if article.sentiment == 'Negative' %}negative-badge{% endif %}
+                                    {% if article.sentiment == 'Neutral' %}neutral-badge{% endif %}">
+                                    {{ article.sentiment }}
+                                </span>
+                            </div>
+
+                            <h2>{{ article.headline }}</h2>
+                            <p class="meta">
+                                Source: {{ article.source }} |
+                                Published: {{ article.published_at or article.created_at }}
+                            </p>
+                            <p class="summary">{{ article.summary }}</p>
+
+                            <div class="tag-row">
+                                {% for tag in article.tags %}
+                                    <span class="tag-chip">#{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+
+                            <div class="card-footer">
+                                <span>Polarity: {{ article.polarity }}</span>
+                                <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">Read Article</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h2>No articles found yet</h2>
+                    <p>Click “Refresh Latest News” to start scraping government-related articles.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
